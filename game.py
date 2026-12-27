@@ -5,6 +5,7 @@ HISCORE_SAVE_PATH = os.path.join(os.path.abspath(os.path.dirname(__file__)), "sc
 HISCORE_SAVE_FILE = os.path.join(HISCORE_SAVE_PATH, "hiscores.dat")
 class Game():
     def __init__(self, rows, cols):
+        self.game_over = False
         self.rows = rows
         self.cols = cols
         self.score_value = 0

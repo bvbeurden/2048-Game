@@ -4,15 +4,21 @@ from game import Game
 import pygame
 import random
 
+# TODO
+# add game over condition
+# add restart
+# update window with padding
+
 WINDOW = pygame.display.set_mode((WIDTH, HEIGHT + MENU_HEIGHT))
 pygame.display.set_caption("2048")
 
 
 def get_available_tiles(tiles):
-    all_tiles = [f"{i}{j}" for i in range(ROWS) for j in range(COLS)]
+    all_tiles = [f"{i}_{j}" for i in range(ROWS) for j in range(COLS)]
     existing_tiles = tiles.keys()
     available_tiles = [rect for rect in all_tiles if rect not in existing_tiles]
     return available_tiles
+
 
 def generate_tiles(tiles, game):
     nr_of_generated_tiles = random.choice(GENERATED_TILES_DIST)
@@ -27,13 +33,14 @@ def generate_tiles(tiles, game):
 
         for tile_name in generated_tiles:
             value = random.randint(1,2) * 2
-            row = int(tile_name[0])
-            col = int(tile_name[1])
+            row = int(tile_name.split('_')[0])
+            col = int(tile_name.split('_')[1])
 
             tiles[tile_name] = Tile(value, row, col)  
             game.update_score(value)
 
     return tiles
+
 
 def move_tiles(tiles, direction):
     updated_tiles = {}
@@ -77,27 +84,46 @@ def move_tiles(tiles, direction):
 
             tile.update_pos()
 
-            updated_tiles[f"{tile.row}{tile.col}"] = tile
+            updated_tiles[f"{tile.row}_{tile.col}"] = tile
 
             if (new_col != edge_col and not vertical) or (new_row != edge_row and vertical):
 
                 if direction == 'left':
-                    next_tile_name = f"{tile.row}{tile.col-1}"
+                    next_tile_name = f"{tile.row}_{tile.col-1}"
                 elif direction == 'right':
-                    next_tile_name = f"{tile.row}{tile.col+1}"
+                    next_tile_name = f"{tile.row}_{tile.col+1}"
                 elif direction == 'up':
-                    next_tile_name = f"{tile.row-1}{tile.col}"
+                    next_tile_name = f"{tile.row-1}_{tile.col}"
                 elif direction == 'down':
-                    next_tile_name = f"{tile.row+1}{tile.col}"
+                    next_tile_name = f"{tile.row+1}_{tile.col}"
                 
                 next_tile = updated_tiles[next_tile_name]
 
                 if next_tile_name not in upgraded_tiles and next_tile.value == tile.value:
                     next_tile.value += next_tile.value
-                    updated_tiles.pop(f"{tile.row}{tile.col}")
+                    updated_tiles.pop(f"{tile.row}_{tile.col}")
                     upgraded_tiles.append(next_tile_name)
 
     return updated_tiles
+
+
+def check_game_over(tiles):
+    if len(tiles) < ROWS * COLS:
+        return False
+
+    game_over = True
+    for tile in tiles.values():
+        if tile.col != COLS - 1:
+            next_tile_col = tiles[f"{tile.row}_{tile.col+1}"]
+            if tile.value == next_tile_col.value:
+                game_over = False
+
+        if tile.row != ROWS - 1:
+            next_tile_row = tiles[f"{tile.row+1}_{tile.col}"]
+            if tile.value == next_tile_row.value:
+                game_over = False
+    return game_over
+
 
 def draw_menu(window, game):
     pygame.draw.rect(window, MENU_BG_COLOR, (0, HEIGHT, WIDTH, MENU_HEIGHT))
@@ -160,7 +186,6 @@ def main(window, game):
         event = pygame.event.poll()
         if event.type == pygame.QUIT:
             run = False
-            break
 
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_LEFT:
@@ -171,12 +196,21 @@ def main(window, game):
                 tiles = move_tiles(tiles, "up")
             if event.key == pygame.K_DOWN:
                 tiles = move_tiles(tiles, "down")
+            if event.key == pygame.K_ESCAPE:
+                run = False
+            if game.game_over and event.key == pygame.K_SPACE:
+                game = Game(ROWS, COLS)
+                tiles = generate_tiles({}, game)
 
             draw(window, tiles, game)
             pygame.time.wait(350)
             pygame.event.clear()
 
             tiles = generate_tiles(tiles, game)
+            if check_game_over(tiles):
+                game.game_over = True
+                print('Game Over!')
+
         draw(window, tiles, game)
         
     pygame.quit()
