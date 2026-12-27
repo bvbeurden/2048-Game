@@ -188,28 +188,29 @@ def main(window, game):
             run = False
 
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_LEFT:
+            if event.key in LEFT_KEYS:
                 tiles = move_tiles(tiles, "left")
-            if event.key == pygame.K_RIGHT:
+            if event.key in RIGHT_KEYS:
                 tiles = move_tiles(tiles, "right")
-            if event.key == pygame.K_UP:
+            if event.key in UP_KEYS:
                 tiles = move_tiles(tiles, "up")
-            if event.key == pygame.K_DOWN:
+            if event.key in DOWN_KEYS:
                 tiles = move_tiles(tiles, "down")
-            if event.key == pygame.K_ESCAPE:
+            if event.key in QUIT_KEYS:
                 run = False
-            if game.game_over and event.key == pygame.K_SPACE:
+            if game.game_over and event.key in RESET_KEYS:
                 game = Game(ROWS, COLS)
-                tiles = generate_tiles({}, game)
+                tiles = generate_tiles(tiles={}, game=game)
 
             draw(window, tiles, game)
             pygame.time.wait(350)
             pygame.event.clear()
 
-            tiles = generate_tiles(tiles, game)
-            if check_game_over(tiles):
-                game.game_over = True
-                print('Game Over!')
+            if event.key in MOVE_KEYS:
+                tiles = generate_tiles(tiles, game)
+                if check_game_over(tiles):
+                    game.game_over = True
+                    print('Game Over!')
 
         draw(window, tiles, game)
         
