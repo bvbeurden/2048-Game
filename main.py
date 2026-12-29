@@ -4,14 +4,11 @@ from game import Game
 import pygame
 import random
 
-# TODO
-# add game over condition
-# add restart
-# update window with padding
+# TODO 
+# create starting menu
 
 WINDOW = pygame.display.set_mode((WIDTH, HEIGHT + MENU_HEIGHT))
 pygame.display.set_caption("2048")
-
 
 def get_available_tiles(tiles):
     all_tiles = [f"{i}_{j}" for i in range(ROWS) for j in range(COLS)]
@@ -159,6 +156,16 @@ def draw_grid(window):
     pygame.draw.rect(window, OUTLINE_COLOR, (0, 0, WIDTH, HEIGHT), OUTLINE_THICKNESS)
 
 
+def draw_go_overlay(window):
+    overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+    overlay.fill((255, 255, 255, 205))
+    window.blit(overlay, (0, 0))
+    title = FONT.render("GAME OVER!", True, WHITE)
+    hint = FONT.render("Press ENTER to restart", True, WHITE)
+    window.blit(title, title.get_rect(center=(WIDTH // 2, (HEIGHT - RECT_HEIGHT) // 3)))
+    window.blit(hint, hint.get_rect(center=(WIDTH // 2, (HEIGHT + RECT_HEIGHT // 2) // 3)))
+
+
 def draw(window, tiles, game):
     window.fill(BACKGROUND_COLOR)
 
@@ -167,6 +174,8 @@ def draw(window, tiles, game):
 
     draw_grid(window)
     draw_menu(window, game)
+    if game.game_over:
+        draw_go_overlay(window)
 
     pygame.display.update()
 
@@ -210,7 +219,6 @@ def main(window, game):
                 tiles = generate_tiles(tiles, game)
                 if check_game_over(tiles):
                     game.game_over = True
-                    print('Game Over!')
 
         draw(window, tiles, game)
         
